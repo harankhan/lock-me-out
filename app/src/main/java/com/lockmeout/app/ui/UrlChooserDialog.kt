@@ -1,4 +1,6 @@
 package com.lockmeout.app.ui
+import android.os.Bundle
+import com.lockmeout.app.R
 
 import android.app.Dialog
 import android.content.Context

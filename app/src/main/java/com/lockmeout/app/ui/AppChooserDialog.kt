@@ -1,4 +1,5 @@
 package com.lockmeout.app.ui
+import com.lockmeout.app.R
 
 import android.app.Dialog
 import android.content.Context
@@ -9,10 +10,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import android.os.Bundle
 import com.lockmeout.app.databinding.DialogChooseAppsBinding
 import com.lockmeout.app.databinding.ListviewItemChooseAppBinding
+import com.lockmeout.app.utils.AppInfo
 import com.lockmeout.app.utils.PackageUtils
-import com.lockmeout.app.utils.PackageUtils.AppInfo
 
 class AppChooserDialog(
     context: Context,

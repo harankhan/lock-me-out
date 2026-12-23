@@ -1,4 +1,5 @@
 package com.lockmeout.app.ui
+import com.lockmeout.app.R
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
