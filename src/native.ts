@@ -10,19 +10,28 @@ function plugin(): any {
   return (Capacitor as any).Plugins?.AppBlocker;
 }
 
+function letterIcon(letter: string): string {
+  const svg =
+    `<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'>` +
+    `<rect width='64' height='64' rx='14' fill='#57646C'/>` +
+    `<text x='50%' y='50%' dy='.35em' font-family='sans-serif' font-size='30' ` +
+    `fill='#E6ECF0' text-anchor='middle'>${letter}</text></svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
 const MOCK_APPS: InstalledApp[] = [
-  { packageName: 'com.instagram.android', appName: 'Instagram' },
-  { packageName: 'com.google.android.youtube', appName: 'YouTube' },
-  { packageName: 'com.whatsapp', appName: 'WhatsApp' },
-  { packageName: 'com.facebook.katana', appName: 'Facebook' },
-  { packageName: 'com.twitter.android', appName: 'X' },
-  { packageName: 'com.reddit.frontpage', appName: 'Reddit' },
-  { packageName: 'com.zhiliaoapp.musically', appName: 'TikTok' },
-  { packageName: 'com.netflix.mediaclient', appName: 'Netflix' },
-  { packageName: 'com.spotify.music', appName: 'Spotify' },
-  { packageName: 'com.discord', appName: 'Discord' },
-  { packageName: 'com.snapchat.android', appName: 'Snapchat' },
-  { packageName: 'com.pinterest', appName: 'Pinterest' },
+  { packageName: 'com.instagram.android', appName: 'Instagram', icon: letterIcon('I') },
+  { packageName: 'com.google.android.youtube', appName: 'YouTube', icon: letterIcon('Y') },
+  { packageName: 'com.whatsapp', appName: 'WhatsApp', icon: letterIcon('W') },
+  { packageName: 'com.facebook.katana', appName: 'Facebook', icon: letterIcon('F') },
+  { packageName: 'com.twitter.android', appName: 'X', icon: letterIcon('X') },
+  { packageName: 'com.reddit.frontpage', appName: 'Reddit', icon: letterIcon('R') },
+  { packageName: 'com.zhiliaoapp.musically', appName: 'TikTok', icon: letterIcon('T') },
+  { packageName: 'com.netflix.mediaclient', appName: 'Netflix', icon: letterIcon('N') },
+  { packageName: 'com.spotify.music', appName: 'Spotify', icon: letterIcon('S') },
+  { packageName: 'com.discord', appName: 'Discord', icon: letterIcon('D') },
+  { packageName: 'com.snapchat.android', appName: 'Snapchat', icon: letterIcon('C') },
+  { packageName: 'com.pinterest', appName: 'Pinterest', icon: letterIcon('P') },
 ];
 
 export const native = {
@@ -106,6 +115,16 @@ export const native = {
     if (!p) return;
     try {
       await p.openOverlaySettings();
+    } catch {
+      /* ignore */
+    }
+  },
+
+  async requestIgnoreBattery(): Promise<void> {
+    const p = plugin();
+    if (!p) return;
+    try {
+      await p.requestIgnoreBattery();
     } catch {
       /* ignore */
     }

@@ -50,9 +50,14 @@ export default function LockScreen({ id }: { id: string }) {
 
         <div className="rv-apps">
           <div className="rv-apps-title"><AppsIcon size={14} /> Blocked apps</div>
-          {cfg.apps.map((p) => (
-            <span key={p} className="chip">{appName(p, apps)}</span>
-          ))}
+          <div className="rv-apps-row">
+            {cfg.apps.map((p) => (
+              <span key={p} className="chip-with-icon" title={appName(p, apps)}>
+                <img className="chip-icon" src={apps.find((a) => a.packageName === p)?.icon} alt="" />
+                {appName(p, apps)}
+              </span>
+            ))}
+          </div>
         </div>
 
         <p className="rv-note">

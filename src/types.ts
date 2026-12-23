@@ -16,4 +16,5 @@ export interface LockConfig {
 export interface InstalledApp {
   packageName: string;
   appName: string;
+  icon?: string; // data: URI (PNG) of the app's icon
 }

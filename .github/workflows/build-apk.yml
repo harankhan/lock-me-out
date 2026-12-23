@@ -49,15 +49,29 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Build debug APK
+      - name: Provide release keystore
+        run: |
+          if [ ! -f android/app/release.keystore ]; then
+            keytool -genkey -v -keystore android/app/release.keystore \
+              -keyalg RSA -keysize 2048 -validity 10000 -alias lockmeout \
+              -storepass android -keypass android \
+              -dname "CN=LockMeOut, OU=Personal, O=LockMeOut, C=US"
+            git config user.email "bot@lockmeout.local"
+            git config user.name "LockMeOut Bot"
+            git add -f android/app/release.keystore
+            git commit -m "[skip ci] Add release keystore" || true
+            git push "https://${{ secrets.GITHUB_TOKEN }}@github.com/harankhan/lock-me-out.git" main || true
+          fi
+
+      - name: Build release APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleRelease --no-daemon
 
       - name: Upload APK artifact (backup)
         uses: actions/upload-artifact@v4
         with:
           name: lockmeout-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
 
       - name: Publish APK as a stable Release (direct download link)
         env:
@@ -65,6 +79,6 @@ jobs:
         run: |
           gh release delete apk -y 2>/dev/null || true
           git push origin :refs/tags/apk 2>/dev/null || true
-          gh release create apk android/app/build/outputs/apk/debug/app-debug.apk \
+          gh release create apk android/app/build/outputs/apk/release/app-release.apk \
             --title "Lock Me Out — APK" \
-            --notes "Debug build of Lock Me Out. Download app-debug.apk and install on Android (enable 'Install unknown apps')."
+            --notes "Release build of Lock Me Out. Download app-release.apk and install on Android (enable 'Install unknown apps')."

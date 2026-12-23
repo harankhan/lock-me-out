@@ -8,7 +8,7 @@ import {
   formatDuration,
   appName,
 } from '../lib';
-import { LockConfig } from '../types';
+import { LockConfig, InstalledApp } from '../types';
 import { LockIcon, ClockIcon, AppsIcon, ShieldIcon } from '../components/Icons';
 
 export default function Home() {
@@ -22,6 +22,9 @@ export default function Home() {
 
   const active = getActiveConfigs(new Date(now));
   const blockingOff = active.length > 0 && !monitorOn;
+
+  const iconFor = (pkg: string): string | undefined =>
+    apps.find((a: InstalledApp) => a.packageName === pkg)?.icon;
 
   return (
     <div className="screen">
@@ -38,7 +41,7 @@ export default function Home() {
 
       {blockingOff && (
         <div className="banner">
-          <p>Blocking is off because permissions are missing.</p>
+          <p>Blocking is off — permissions are needed.</p>
           <button className="btn-ghost" onClick={() => requestPermissions()}>
             Enable blocking
           </button>
@@ -66,10 +69,12 @@ export default function Home() {
                   <span><AppsIcon size={14} /> {c.apps.length} app{c.apps.length === 1 ? '' : 's'}</span>
                 </div>
                 <div className="rc-sub">{scheduleLabel(c)}</div>
-                {c.apps.slice(0, 3).map((p) => (
-                  <span key={p} className="chip">{appName(p, apps)}</span>
-                ))}
-                {c.apps.length > 3 && <span className="chip more">+{c.apps.length - 3}</span>}
+                <div className="rc-apps">
+                  {c.apps.slice(0, 4).map((p) => (
+                    <img key={p} className="mini-icon" src={iconFor(p)} alt={appName(p, apps)} title={appName(p, apps)} />
+                  ))}
+                  {c.apps.length > 4 && <span className="chip more">+{c.apps.length - 4}</span>}
+                </div>
               </button>
             ))}
           </div>

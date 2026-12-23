@@ -5,6 +5,7 @@ import { native } from './native';
 import Home from './screens/Home';
 import Lock from './screens/Lock';
 import LockScreen from './screens/LockScreen';
+import { HomeIcon, LockIcon } from './components/Icons';
 
 export type Page =
   | { name: 'home' }
@@ -29,6 +30,23 @@ export const useApp = () => {
 };
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+function BottomNav() {
+  const { page, navigate } = useApp();
+  const is = (n: string) => (page.name === n ? 'active' : '');
+  return (
+    <nav className="bottom-nav">
+      <button className={is('home')} onClick={() => navigate({ name: 'home' })}>
+        <HomeIcon size={22} />
+        <span>Home</span>
+      </button>
+      <button className={is('lock')} onClick={() => navigate({ name: 'lock' })}>
+        <LockIcon size={22} />
+        <span>Lock</span>
+      </button>
+    </nav>
+  );
+}
 
 export default function App() {
   const [configs, setConfigsState] = useState<LockConfig[]>(() => loadConfigs());
@@ -98,6 +116,7 @@ export default function App() {
         {page.name === 'home' && <Home />}
         {page.name === 'lock' && <Lock />}
         {page.name === 'running' && <LockScreen id={page.id} />}
+        <BottomNav />
       </div>
     </AppCtx.Provider>
   );

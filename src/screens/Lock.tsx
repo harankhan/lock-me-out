@@ -10,7 +10,7 @@ import {
   appName,
   newId,
 } from '../lib';
-import { DayIndex, LockConfig } from '../types';
+import { DayIndex, InstalledApp, LockConfig } from '../types';
 import { BackIcon, PlusIcon, TrashIcon, CheckIcon, AppsIcon, ClockIcon, CalendarIcon } from '../components/Icons';
 import { native } from '../native';
 
@@ -67,8 +67,8 @@ function AppPicker({
             const sel = selected.includes(a.packageName);
             return (
               <button key={a.packageName} className={'app-row ' + (sel ? 'sel' : '')} onClick={() => onToggle(a.packageName)}>
+                <img className="app-icon" src={a.icon} alt="" />
                 <span className="app-name">{a.appName}</span>
-                <span className="app-pkg">{a.packageName}</span>
                 {sel && <CheckIcon size={18} className="tick" />}
               </button>
             );
@@ -109,6 +109,9 @@ export default function Lock() {
   const toggleApp = (pkg: string) =>
     setSelApps((prev) => (prev.includes(pkg) ? prev.filter((x) => x !== pkg) : [...prev, pkg]));
 
+  const iconFor = (pkg: string): string | undefined =>
+    apps.find((a: InstalledApp) => a.packageName === pkg)?.icon;
+
   const save = async () => {
     setError('');
     if (mode === 'schedule' && days.length === 0) return setError('Pick at least one day.');
@@ -126,7 +129,6 @@ export default function Lock() {
       createdDate: mode === 'manual' ? todayKey() : '',
     };
     setConfigs([...configs, cfg]);
-    // reset form
     setLabel('');
     setSelApps([]);
     setDays([2, 3, 4, 5, 6]);
@@ -166,6 +168,13 @@ export default function Lock() {
           {perm.overlay ? <span className="perm-ok"><CheckIcon size={16} /> Granted</span>
             : <button className="btn-ghost sm" onClick={() => { native.openOverlaySettings(); setTimeout(refreshPerm, 800); }}>Grant</button>}
         </div>
+        <div className="perm-row">
+          <div>
+            <div className="perm-name">Battery optimization</div>
+            <div className="perm-desc">Stops the OS from pausing the blocker.</div>
+          </div>
+          <button className="btn-ghost sm" onClick={() => native.requestIgnoreBattery()}>Allow</button>
+        </div>
       </div>
 
       {/* Saved locks */}
@@ -182,6 +191,11 @@ export default function Lock() {
                     <span><AppsIcon size={14} /> {c.apps.length}</span>
                   </div>
                   <div className="rc-sub">{scheduleLabel(c)}</div>
+                  <div className="rc-apps">
+                    {c.apps.slice(0, 4).map((p) => (
+                      <img key={p} className="mini-icon" src={iconFor(p)} alt="" title={appName(p, apps)} />
+                    ))}
+                  </div>
                 </div>
                 <button className="icon-btn danger" onClick={() => remove(c.id)} title="Delete">
                   <TrashIcon size={20} />
@@ -249,7 +263,10 @@ export default function Lock() {
             {selApps.length > 0 && (
               <div className="sel-chips">
                 {selApps.map((p) => (
-                  <span key={p} className="chip">{appName(p, apps)}</span>
+                  <span key={p} className="chip-with-icon">
+                    <img className="chip-icon" src={iconFor(p)} alt="" />
+                    {appName(p, apps)}
+                  </span>
                 ))}
               </div>
             )}
