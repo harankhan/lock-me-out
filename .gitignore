@@ -2,6 +2,11 @@ node_modules
 dist
 .DS_Store
 *.log
-android/**/build/
-android/.gradle/
-android/app/release/
+
+# Android build outputs
+app/build/
+.gradle/
+build/
+app/release.keystore
+app/release/
+local.properties

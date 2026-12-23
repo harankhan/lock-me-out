@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matte palette (user-specified, overrides TEQTIC blue) -->
+    <color name="matte_bg">#06080A</color>
+    <color name="matte_surface">#0d141b</color>
+    <color name="matte_surface_2">#111a22</color>
+    <color name="matte_border">#1c2630</color>
+    <color name="matte_text">#c7d0d6</color>
+    <color name="matte_text_strong">#e6ecf0</color>
+    <color name="matte_text_muted">#7e8b94</color>
+    <color name="matte_accent">#57646C</color>
+    <color name="matte_accent_pressed">#3c454c</color>
+
+    <!-- Material theme color names -->
+    <color name="colorPrimary">#57646C</color>
+    <color name="colorPrimaryDark">#06080A</color>
+    <color name="colorPrimaryVariant">#3c454c</color>
+    <color name="colorAccent">#57646C</color>
+    <color name="colorSecondary">#6b7780</color>
+    <color name="colorSecondaryVariant">#4a545c</color>
+    <color name="colorBackground">#06080A</color>
+    <color name="colorSurface">#0d141b</color>
+    <color name="colorOnSurface">#c7d0d6</color>
+    <color name="colorOnPrimary">#e6ecf0</color>
+    <color name="colorOnBackground">#c7d0d6</color>
+    <color name="colorSecondaryContainer">#16202a</color>
+    <color name="colorOnSecondaryContainer">#c7d0d6</color>
+    <color name="colorTertiary">#1a2530</color>
+    <color name="colorOnSurfaceVariant">#7e8b94</color>
+    <color name="colorError">#cf6679</color>
+    <color name="colorOnError">#000000</color>
+
+    <color name="white">#ffffffff</color>
+    <color name="black">#ff000000</color>
+    <color name="transparent">#00000000</color>
+    <color name="ic_launcher_background">#06080A</color>
+</resources>

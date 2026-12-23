@@ -1,0 +1,145 @@
+<resources>
+    <string name="app_name">Lock Me Out</string>
+
+    <!-- Drawer -->
+    <string name="drawer_settings">Settings</string>
+    <string name="drawer_usage_statistics">Usage Statistics</string>
+    <string name="drawer_options">Options</string>
+    <string name="drawer_about">About</string>
+    <string name="drawer_upgrade">Upgrade</string>
+
+    <!-- Settings -->
+    <string name="switch_lock_schedule">Regular Lockouts</string>
+    <string name="switch_lock_based_on_usage">Usage Based Lockouts</string>
+    <string name="fab_add_repeating">Add regular lockout</string>
+    <string name="fab_add_usage">Add usage based lockout</string>
+    <string name="empty_regular_lockouts">No regular lockouts yet. Tap + to add one.</string>
+    <string name="empty_usage_lockouts">No usage based lockouts yet. Tap + to add one.</string>
+    <string name="info_regular_lockouts">Lock yourself out on a repeating weekly schedule or a one-time window.</string>
+    <string name="info_usage_lockouts">Lock yourself out once you have used selected apps past a limit.</string>
+
+    <!-- Edit lockout -->
+    <string name="title_edit_lockout">Edit Lockout</string>
+    <string name="title_new_lockout">New Lockout</string>
+    <string name="editText_hint_name">Name</string>
+    <string name="textView_title_status">Status</string>
+    <string name="textView_status_lockout_scheduled">Lockout scheduled</string>
+    <string name="textView_status_lockout_active">Currently active</string>
+    <string name="textView_status_lockout_inactive">Not active</string>
+    <string name="textView_title_usage_rule">Usage rule</string>
+    <string name="radioButton_usage_rule_screen_on_app">Screen-on time for selected apps</string>
+    <string name="radioButton_usage_rule_screen_on_total">Total screen-on time</string>
+    <string name="radioButton_usage_rule_app_launches">App launches</string>
+    <string name="radioButton_usage_rule_unlocks">Unlocks</string>
+    <string name="textView_usage_rule_lock_duration">Lock duration: %1$s</string>
+    <string name="textView_usage_rule_usage_window">Usage window resets daily</string>
+    <string name="textView_title_time">Time</string>
+    <string name="radio_button_repeat">Repeat</string>
+    <string name="radio_button_one_time">One-time</string>
+    <string name="content_description_button_set_lock_until_time">Set lock-until time</string>
+    <string name="button_lock_for_custom">Lock until %1$s</string>
+    <string name="textView_title_lockout_mode">App Blocking</string>
+    <string name="radioButton_lockout_mode_block_apps">Block apps</string>
+    <string name="radioButton_lockout_mode_allow_apps">Allow apps</string>
+    <string name="radioButton_lockout_mode_lockscreen">Lock screen</string>
+    <string name="textView_title_website_blocking">Website Blocking</string>
+    <string name="radioButton_block_websites">Block websites</string>
+    <string name="radioButton_allow_websites">Allow websites</string>
+    <string name="textView_title_lockout_options">Options</string>
+    <string name="checkBox_breaks">Breaks</string>
+    <string name="radioButton_lockout_options_breaks_manual">Manual</string>
+    <string name="radioButton_lockout_options_breaks_auto">Automatic</string>
+    <string name="radioButton_lockout_options_breaks_auto_clock">Automatic by clock</string>
+    <string name="checkBox_allow_paid_exits">Allow paid exits</string>
+    <string name="checkBox_location_specific">Location specific</string>
+    <string name="radioButton_block_locations">Block at locations</string>
+    <string name="radioButton_allow_locations">Allow at locations</string>
+    <string name="checkBox_hide_notifications">Hide notifications</string>
+    <string name="checkBox_lockout_options_stop_background_playback">Stop background playback</string>
+    <string name="checkBox_dnd">Do Not Disturb</string>
+    <string name="checkBox_silent_ringer">Silent ringer</string>
+    <string name="checkBox_block_dns_settings">Block DNS settings</string>
+
+    <!-- Locked out overlay -->
+    <string name="notification_title_locked_out">Locked Out</string>
+    <string name="dialog_message_locked_out">%1$s is blocked by the following lockouts.</string>
+    <string name="label_active_lockouts">Active lockouts</string>
+    <string name="emergency_allowance_title">Emergency Access</string>
+    <string name="emergency_allowance_message">Gain temporary access for %1$s with a wait of %2$s between uses.</string>
+    <string name="button_emergency_allowance">Emergency</string>
+    <string name="button_paid_exit">End early</string>
+    <string name="button_start_manual_break">Take %1$s break</string>
+    <string name="textView_time_remaining">%1$s remaining</string>
+    <string name="textView_time_remaining_until_break">Break available in %1$s</string>
+
+    <!-- App picker -->
+    <string name="hint_load_list">Load list</string>
+    <string name="hint_save_list">Save list as</string>
+    <string name="editText_search_apps_hint">App or package name</string>
+    <string name="checkBox_select_all">Select all</string>
+    <string name="title_choose_apps">Choose apps</string>
+    <string name="button_positive">OK</string>
+    <string name="button_negative">Cancel</string>
+
+    <!-- URLs / locations -->
+    <string name="title_choose_urls">Blocked websites</string>
+    <string name="title_choose_locations">Locations</string>
+    <string name="hint_url">example.com</string>
+    <string name="hint_location_name">Home</string>
+    <string name="hint_location_radius">Radius in meters</string>
+
+    <!-- Options -->
+    <string name="options_device_admin">Device administrator</string>
+    <string name="options_accessibility">Accessibility service</string>
+    <string name="options_notification_access">Notification access</string>
+    <string name="options_dnd_access">Do Not Disturb access</string>
+    <string name="options_usage_access">Usage access</string>
+    <string name="options_overlay">Display over other apps</string>
+    <string name="options_battery">Ignore battery optimization</string>
+    <string name="options_open">Open settings</string>
+    <string name="options_granted">Granted</string>
+    <string name="options_not_granted">Not granted</string>
+
+    <!-- Paid exit -->
+    <string name="paid_exit_title">End lockout early</string>
+    <string name="paid_exit_message">This would normally require a small payment. For this build, tap confirm to end the current lockout early (simulated).</string>
+    <string name="paid_exit_confirm">Confirm</string>
+    <string name="paid_exit_cancelled">Paid exit cancelled.</string>
+
+    <!-- About / upgrade -->
+    <string name="about_text">Lock Me Out — a focus &amp; app blocker. Clone of the TEQTIC Lock Me Out scheduling model, matte themed.</string>
+    <string name="upgrade_text">This is the full build. Paid features are simulated locally.</string>
+
+    <!-- Misc -->
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="enable">Enable</string>
+    <string name="disable">Disable</string>
+    <string name="set_password">Set password</string>
+    <string name="change_password">Change password</string>
+    <string name="password_hint">Password</string>
+    <string name="password_wrong">Incorrect password</string>
+    <string name="accessibility_description">Lock Me Out uses accessibility to detect when a blocked app is opened and show the lock screen.</string>
+    <string name="service_type_special_use_explanation">Monitoring lockout schedules and enforcing blocks</string>
+    <string name="toast_saved">Saved</string>
+    <string name="toast_deleted">Deleted</string>
+    <string name="toast_select_apps_first">Select at least one app</string>
+    <string name="toast_permission_required">Please grant the requested permission</string>
+    <string name="break_taken">Break started</string>
+    <string name="emergency_granted">Emergency access granted</string>
+    <string name="days_short">SMTWTFS</string>
+
+    <!-- Options screen -->
+    <string name="options_device_admin">Device administrator</string>
+    <string name="options_accessibility">Accessibility service</string>
+    <string name="options_notification_access">Notification access</string>
+    <string name="options_dnd_access">Do Not Disturb access</string>
+    <string name="options_usage_access">Usage access</string>
+    <string name="options_overlay">Display over other apps</string>
+    <string name="options_battery">Ignore battery optimization</string>
+    <string name="options_granted">Granted</string>
+    <string name="options_not_granted">Not granted</string>
+    <string name="options_open">Open</string>
+</resources>

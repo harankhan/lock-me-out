@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="AppTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorPrimaryVariant">@color/colorPrimaryVariant</item>
+        <item name="colorAccent">@color/colorAccent</item>
+        <item name="colorSecondary">@color/colorSecondary</item>
+        <item name="colorSecondaryVariant">@color/colorSecondaryVariant</item>
+        <item name="colorBackground">@color/matte_bg</item>
+        <item name="colorSurface">@color/matte_surface</item>
+        <item name="colorOnSurface">@color/matte_text</item>
+        <item name="colorOnPrimary">@color/matte_text_strong</item>
+        <item name="colorOnBackground">@color/matte_text</item>
+        <item name="colorSecondaryContainer">@color/colorSecondaryContainer</item>
+        <item name="colorTertiary">@color/colorTertiary</item>
+        <item name="colorOnSurfaceVariant">@color/matte_text_muted</item>
+        <item name="colorError">@color/colorError</item>
+        <item name="android:colorBackground">@color/matte_bg</item>
+        <item name="android:windowBackground">@color/matte_bg</item>
+        <item name="android:textColorPrimary">@color/matte_text_strong</item>
+        <item name="android:textColorSecondary">@color/matte_text</item>
+        <item name="android:statusBarColor">@color/matte_bg</item>
+        <item name="android:navigationBarColor">@color/matte_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="materialCardViewStyle">@style/Widget.MaterialComponents.CardView</item>
+    </style>
+
+    <style name="Theme.Black" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="android:windowBackground">@color/black</item>
+        <item name="android:colorBackground">@color/black</item>
+        <item name="colorPrimary">@color/matte_accent</item>
+        <item name="colorSurface">@color/black</item>
+        <item name="colorOnSurface">@color/matte_text_strong</item>
+        <item name="colorOnPrimary">@color/matte_text_strong</item>
+        <item name="android:statusBarColor">@color/black</item>
+        <item name="android:navigationBarColor">@color/black</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="ThemeOverlay.Material3" parent="ThemeOverlay.MaterialComponents" />
+</resources>
