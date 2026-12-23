@@ -130,16 +130,4 @@
     <string name="break_taken">Break started</string>
     <string name="emergency_granted">Emergency access granted</string>
     <string name="days_short">SMTWTFS</string>
-
-    <!-- Options screen -->
-    <string name="options_device_admin">Device administrator</string>
-    <string name="options_accessibility">Accessibility service</string>
-    <string name="options_notification_access">Notification access</string>
-    <string name="options_dnd_access">Do Not Disturb access</string>
-    <string name="options_usage_access">Usage access</string>
-    <string name="options_overlay">Display over other apps</string>
-    <string name="options_battery">Ignore battery optimization</string>
-    <string name="options_granted">Granted</string>
-    <string name="options_not_granted">Not granted</string>
-    <string name="options_open">Open</string>
 </resources>
