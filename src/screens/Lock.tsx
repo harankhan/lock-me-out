@@ -1,187 +1,275 @@
-import { useState } from 'react'
-import { ActiveLock, Settings } from '../types'
-import { formatDuration } from '../lib'
-import Ring from '../components/Ring'
+import React, { useEffect, useState } from 'react';
+import { useApp } from '../App';
+import {
+  DAYS,
+  to12h,
+  from12h,
+  todayKey,
+  timeRangeLabel,
+  scheduleLabel,
+  appName,
+  newId,
+} from '../lib';
+import { DayIndex, LockConfig } from '../types';
+import { BackIcon, PlusIcon, TrashIcon, CheckIcon, AppsIcon, ClockIcon, CalendarIcon } from '../components/Icons';
+import { native } from '../native';
 
-const PRESETS = [15, 30, 45, 60, 90]
+const DAY_ORDER: DayIndex[] = [2, 3, 4, 5, 6, 7, 1]; // Mon..Sun
+const dayLabel = (i: DayIndex) => DAYS.find((d) => d.index === i)?.short ?? '';
 
-export default function LockPage({
-  settings,
-  streak,
-  onStart,
-  onToast,
+function TimePicker({ value, onChange }: { value: number; onChange: (m: number) => void }) {
+  const t = to12h(value);
+  const hours = Array.from({ length: 12 }, (_, i) => i + 1);
+  const mins = Array.from({ length: 60 }, (_, i) => i);
+  return (
+    <div className="time-picker">
+      <select value={t.hour} onChange={(e) => onChange(from12h(Number(e.target.value), t.minute, t.period))}>
+        {hours.map((h) => (
+          <option key={h} value={h}>{h}</option>
+        ))}
+      </select>
+      <span className="colon">:</span>
+      <select value={t.minute} onChange={(e) => onChange(from12h(t.hour, Number(e.target.value), t.period))}>
+        {mins.map((m) => (
+          <option key={m} value={m}>{m.toString().padStart(2, '0')}</option>
+        ))}
+      </select>
+      <select value={t.period} onChange={(e) => onChange(from12h(t.hour, t.minute, e.target.value as 'AM' | 'PM'))}>
+        <option value="AM">AM</option>
+        <option value="PM">PM</option>
+      </select>
+    </div>
+  );
+}
+
+function AppPicker({
+  selected,
+  onToggle,
+  onClose,
 }: {
-  settings: Settings
-  streak: number
-  onStart: (lock: ActiveLock) => void
-  onToast: (m: string) => void
+  selected: string[];
+  onToggle: (pkg: string) => void;
+  onClose: () => void;
 }) {
-  const [minutes, setMinutes] = useState(30)
-  const [custom, setCustom] = useState('')
-  const [strict, setStrict] = useState(settings.strictModeDefault)
-  const [blocklist, setBlocklist] = useState<string[]>(settings.distractions)
-  const [allowBreaks, setAllowBreaks] = useState(settings.allowBreaks)
-  const [breakEvery, setBreakEvery] = useState(settings.breakEveryMin)
-  const [breakLen, setBreakLen] = useState(settings.breakLenMin)
-  const [pinGate, setPinGate] = useState('')
+  const { apps } = useApp();
+  const [q, setQ] = useState('');
+  const filtered = apps.filter((a) => a.appName.toLowerCase().includes(q.toLowerCase()));
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <span>Select apps to block</span>
+          <button className="btn-ghost sm" onClick={onClose}>Done ({selected.length})</button>
+        </div>
+        <input className="search" placeholder="Search apps…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="app-list">
+          {filtered.map((a) => {
+            const sel = selected.includes(a.packageName);
+            return (
+              <button key={a.packageName} className={'app-row ' + (sel ? 'sel' : '')} onClick={() => onToggle(a.packageName)}>
+                <span className="app-name">{a.appName}</span>
+                <span className="app-pkg">{a.packageName}</span>
+                {sel && <CheckIcon size={18} className="tick" />}
+              </button>
+            );
+          })}
+          {filtered.length === 0 && <p className="empty">No apps match.</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
 
-  const chosen = custom ? parseInt(custom, 10) : minutes
-  const valid = Number.isFinite(chosen) && chosen > 0 && chosen <= 1440
+export default function Lock() {
+  const { navigate, configs, setConfigs, apps, monitorOn, requestPermissions } = useApp();
+  const [perm, setPerm] = useState({ usage: false, overlay: false });
 
-  function toggle(item: string) {
-    setBlocklist((b) =>
-      b.includes(item) ? b.filter((x) => x !== item) : [...b, item],
-    )
-  }
+  // form state
+  const [mode, setMode] = useState<'schedule' | 'manual'>('schedule');
+  const [label, setLabel] = useState('');
+  const [days, setDays] = useState<DayIndex[]>([2, 3, 4, 5, 6]);
+  const [fromMin, setFromMin] = useState(from12h(9, 0, 'AM'));
+  const [toMin, setToMin] = useState(from12h(10, 0, 'PM'));
+  const [selApps, setSelApps] = useState<string[]>([]);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [error, setError] = useState('');
 
-  function start() {
-    if (!valid) {
-      onToast('Pick a duration between 1 and 1440 min.')
-      return
-    }
-    if (settings.pin && pinGate !== settings.pin) {
-      onToast('Wrong PIN.')
-      return
-    }
-    const plannedMs = chosen * 60000
-    const now = Date.now()
-    onStart({
-      startedAt: now,
-      plannedMs,
-      endsAt: now + plannedMs,
-      mode: strict ? 'strict' : 'blocklist',
-      blocklist,
-      allowBreaks,
-      breakEveryMin: breakEvery,
-      breakLenMin: breakLen,
-      lastBreakAt: null,
-      breakUntil: null,
-      showQuotes: settings.showQuotes,
-    })
-  }
+  const refreshPerm = async () => {
+    const [usage, overlay] = await Promise.all([native.hasUsagePermission(), native.hasOverlayPermission()]);
+    setPerm({ usage, overlay });
+  };
+  useEffect(() => {
+    refreshPerm();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const toggleDay = (d: DayIndex) =>
+    setDays((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]));
+
+  const toggleApp = (pkg: string) =>
+    setSelApps((prev) => (prev.includes(pkg) ? prev.filter((x) => x !== pkg) : [...prev, pkg]));
+
+  const save = async () => {
+    setError('');
+    if (mode === 'schedule' && days.length === 0) return setError('Pick at least one day.');
+    if (fromMin >= toMin) return setError('End time must be after start time.');
+    if (selApps.length === 0) return setError('Select at least one app to block.');
+
+    const cfg: LockConfig = {
+      id: newId(),
+      mode,
+      label: label.trim() || (mode === 'manual' ? 'One-time lock' : 'Scheduled lock'),
+      days: mode === 'schedule' ? [...days].sort((a, b) => a - b) : [],
+      startMin: fromMin,
+      endMin: toMin,
+      apps: [...selApps],
+      createdDate: mode === 'manual' ? todayKey() : '',
+    };
+    setConfigs([...configs, cfg]);
+    // reset form
+    setLabel('');
+    setSelApps([]);
+    setDays([2, 3, 4, 5, 6]);
+    setMode('schedule');
+    setError('');
+    if (!monitorOn) requestPermissions();
+    navigate({ name: 'home' });
+  };
+
+  const remove = (id: string) => setConfigs(configs.filter((c) => c.id !== id));
 
   return (
     <div className="screen">
-      <div className="homehead">
-        <div>
-          <div className="eyebrow">SET A LOCK</div>
-          <h1 className="apptitle">Lock</h1>
-        </div>
-        <div className="streakpill">
-          🔥 {streak} <span>day{streak === 1 ? '' : 's'}</span>
-        </div>
-      </div>
-
-      <div className="ringwrap">
-        <Ring
-          size={250}
-          stroke={12}
-          progress={0}
-          label={valid ? formatDuration(chosen * 60000) : '0:00'}
-          sub={strict ? 'Strict' : 'Block list'}
-        />
-      </div>
-
-      <div className="chips center">
-        {PRESETS.map((p) => (
-          <button
-            key={p}
-            className={!custom && minutes === p ? 'chip active' : 'chip'}
-            onClick={() => {
-              setMinutes(p)
-              setCustom('')
-            }}
-          >
-            {p}m
-          </button>
-        ))}
-      </div>
-      <input
-        className="input center"
-        type="number"
-        inputMode="numeric"
-        placeholder="Custom minutes (1–1440)"
-        value={custom}
-        onChange={(e) => setCustom(e.target.value)}
-      />
-
-      <div className="seg">
-        <button className={strict ? 'segbtn active' : 'segbtn'} onClick={() => setStrict(true)}>
-          Strict
+      <header className="topbar">
+        <button className="icon-btn" onClick={() => navigate({ name: 'home' })}>
+          <BackIcon size={22} />
         </button>
-        <button className={!strict ? 'segbtn active' : 'segbtn'} onClick={() => setStrict(false)}>
-          Block list
-        </button>
+        <span className="brand">Lock setup</span>
+      </header>
+
+      {/* Permissions */}
+      <div className="perm-card">
+        <h3>Required permissions</h3>
+        <div className="perm-row">
+          <div>
+            <div className="perm-name">Usage Access</div>
+            <div className="perm-desc">Lets the blocker see which app is in front.</div>
+          </div>
+          {perm.usage ? <span className="perm-ok"><CheckIcon size={16} /> Granted</span>
+            : <button className="btn-ghost sm" onClick={() => { native.openUsageSettings(); setTimeout(refreshPerm, 800); }}>Grant</button>}
+        </div>
+        <div className="perm-row">
+          <div>
+            <div className="perm-name">Display over other apps</div>
+            <div className="perm-desc">Shows the lock screen above a blocked app.</div>
+          </div>
+          {perm.overlay ? <span className="perm-ok"><CheckIcon size={16} /> Granted</span>
+            : <button className="btn-ghost sm" onClick={() => { native.openOverlaySettings(); setTimeout(refreshPerm, 800); }}>Grant</button>}
+        </div>
       </div>
 
-      {!strict && (
-        <div className="card">
-          <label className="label">Distractions to avoid</label>
-          <div className="chips wrap">
-            {settings.distractions.map((d) => (
-              <button
-                key={d}
-                className={blocklist.includes(d) ? 'chip danger active' : 'chip'}
-                onClick={() => toggle(d)}
-              >
-                {d}
-              </button>
+      {/* Saved locks */}
+      {configs.length > 0 && (
+        <section className="section">
+          <h2 className="section-title">Saved locks</h2>
+          <div className="card-list">
+            {configs.map((c) => (
+              <div key={c.id} className="saved-card">
+                <div className="sc-main">
+                  <div className="sc-label">{c.label}</div>
+                  <div className="sc-meta">
+                    <span><ClockIcon size={14} /> {timeRangeLabel(c)}</span>
+                    <span><AppsIcon size={14} /> {c.apps.length}</span>
+                  </div>
+                  <div className="rc-sub">{scheduleLabel(c)}</div>
+                </div>
+                <button className="icon-btn danger" onClick={() => remove(c.id)} title="Delete">
+                  <TrashIcon size={20} />
+                </button>
+              </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      <div className="card">
-        <div className="row">
-          <span>Breaks (Pomodoro)</span>
-          <button
-            className={allowBreaks ? 'toggle on' : 'toggle'}
-            onClick={() => setAllowBreaks((v) => !v)}
-          >
-            {allowBreaks ? 'On' : 'Off'}
-          </button>
-        </div>
-        {allowBreaks && (
-          <div className="row two">
-            <div>
-              <label className="label sm">Focus (min)</label>
-              <input
-                className="input"
-                type="number"
-                value={breakEvery}
-                onChange={(e) => setBreakEvery(Math.max(1, +e.target.value))}
-              />
-            </div>
-            <div>
-              <label className="label sm">Break (min)</label>
-              <input
-                className="input"
-                type="number"
-                value={breakLen}
-                onChange={(e) => setBreakLen(Math.max(1, +e.target.value))}
-              />
+      {/* New lock form */}
+      <section className="section">
+        <h2 className="section-title">New lock</h2>
+        <div className="form">
+          <label className="field">
+            <span>Name</span>
+            <input placeholder="e.g. Study block" value={label} onChange={(e) => setLabel(e.target.value)} />
+          </label>
+
+          <div className="field">
+            <span>Mode</span>
+            <div className="segmented">
+              <button className={mode === 'schedule' ? 'active' : ''} onClick={() => setMode('schedule')}>
+                <CalendarIcon size={16} /> Scheduled
+              </button>
+              <button className={mode === 'manual' ? 'active' : ''} onClick={() => setMode('manual')}>
+                <ClockIcon size={16} /> Manual
+              </button>
             </div>
           </div>
-        )}
-      </div>
 
-      {settings.pin && (
-        <div className="card">
-          <label className="label">PIN to start</label>
-          <input
-            className="input"
-            type="password"
-            inputMode="numeric"
-            placeholder="Enter PIN"
-            value={pinGate}
-            onChange={(e) => setPinGate(e.target.value)}
-          />
+          {mode === 'schedule' && (
+            <div className="field">
+              <span>Repeat on</span>
+              <div className="day-chips">
+                {DAY_ORDER.map((d) => (
+                  <button
+                    key={d}
+                    className={'day ' + (days.includes(d) ? 'on' : '')}
+                    onClick={() => toggleDay(d)}
+                  >
+                    {dayLabel(d)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="field row">
+            <div className="time-col">
+              <span>From</span>
+              <TimePicker value={fromMin} onChange={setFromMin} />
+            </div>
+            <div className="time-col">
+              <span>To</span>
+              <TimePicker value={toMin} onChange={setToMin} />
+            </div>
+          </div>
+
+          <div className="field">
+            <span>Apps to block</span>
+            <button className="btn-ghost block" onClick={() => setPickerOpen(true)}>
+              <AppsIcon size={16} /> {selApps.length > 0 ? `${selApps.length} selected` : 'Choose apps'}
+            </button>
+            {selApps.length > 0 && (
+              <div className="sel-chips">
+                {selApps.map((p) => (
+                  <span key={p} className="chip">{appName(p, apps)}</span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {error && <p className="error">{error}</p>}
+
+          <button className="btn-primary" onClick={save}>
+            <PlusIcon size={18} /> Save lock
+          </button>
         </div>
-      )}
+      </section>
 
-      <button className="primary" disabled={!valid} onClick={start}>
-        Lock me in · {valid ? chosen : 0} min
-      </button>
+      {pickerOpen && (
+        <AppPicker
+          selected={selApps}
+          onToggle={toggleApp}
+          onClose={() => setPickerOpen(false)}
+        />
+      )}
     </div>
-  )
+  );
 }

@@ -1,98 +1,119 @@
-import { Settings, SessionRecord } from './types'
+import { DayIndex, InstalledApp, LockConfig } from './types';
 
-const STORAGE_KEY = 'lockmeout.state.v1'
+const KEY = 'lockmeout_configs';
 
-export interface PersistedState {
-  settings: Settings
-  history: SessionRecord[]
+export const DAYS: { index: DayIndex; short: string; label: string }[] = [
+  { index: 1, short: 'Sun', label: 'Sunday' },
+  { index: 2, short: 'Mon', label: 'Monday' },
+  { index: 3, short: 'Tue', label: 'Tuesday' },
+  { index: 4, short: 'Wed', label: 'Wednesday' },
+  { index: 5, short: 'Thu', label: 'Thursday' },
+  { index: 6, short: 'Fri', label: 'Friday' },
+  { index: 7, short: 'Sat', label: 'Saturday' },
+];
+
+export function pad(n: number): string {
+  return n.toString().padStart(2, '0');
 }
 
-export const DEFAULT_SETTINGS: Settings = {
-  pin: null,
-  strictModeDefault: true,
-  distractions: ['Instagram', 'TikTok', 'YouTube', 'Twitter / X', 'Reddit', 'WhatsApp'],
-  allowBreaks: false,
-  breakEveryMin: 25,
-  breakLenMin: 5,
-  showQuotes: true,
+export interface H12 {
+  hour: number;
+  minute: number;
+  period: 'AM' | 'PM';
 }
 
-export function loadState(): PersistedState {
+export function to12h(min: number): H12 {
+  let h = Math.floor(min / 60);
+  const m = min % 60;
+  const period: 'AM' | 'PM' = h >= 12 ? 'PM' : 'AM';
+  let h12 = h % 12;
+  if (h12 === 0) h12 = 12;
+  return { hour: h12, minute: m, period };
+}
+
+export function from12h(hour12: number, minute: number, period: 'AM' | 'PM'): number {
+  let h = hour12 % 12;
+  if (period === 'PM') h += 12;
+  return h * 60 + minute;
+}
+
+export function todayKey(d: Date = new Date()): string {
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+export function loadConfigs(): LockConfig[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return { settings: DEFAULT_SETTINGS, history: [] }
-    const parsed = JSON.parse(raw)
-    return {
-      settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
-      history: Array.isArray(parsed.history) ? parsed.history : [],
-    }
+    const raw = localStorage.getItem(KEY);
+    return raw ? (JSON.parse(raw) as LockConfig[]) : [];
   } catch {
-    return { settings: DEFAULT_SETTINGS, history: [] }
+    return [];
   }
 }
 
-export function saveState(state: PersistedState) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
-  } catch {
-    /* ignore */
+export function saveConfigs(configs: LockConfig[]): void {
+  localStorage.setItem(KEY, JSON.stringify(configs));
+}
+
+export function newId(): string {
+  return 'cfg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+// JS getDay(): 0=Sun..6=Sat -> Android 1=Sun..7=Sat
+export function androidWeekday(d: Date = new Date()): DayIndex {
+  return (d.getDay() + 1) as DayIndex;
+}
+
+export function isActiveNow(c: LockConfig, now: Date = new Date()): boolean {
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  if (c.mode === 'manual') {
+    return c.createdDate === todayKey(now) && nowMin < c.endMin;
   }
+  const wd = androidWeekday(now);
+  return c.days.includes(wd) && c.startMin <= nowMin && nowMin < c.endMin;
 }
 
-function dayKey(ts: number): string {
-  const d = new Date(ts)
-  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
+export function getActiveConfigs(now: Date = new Date()): LockConfig[] {
+  return loadConfigs().filter((c) => isActiveNow(c, now));
 }
 
-export function streakInfo(history: SessionRecord[]) {
-  const completed = history.filter((h) => h.completed)
-  const days = new Set(completed.map((h) => dayKey(h.endedAt)))
-  const sorted = [...days].sort()
-  let best = 0
-  let cur = 0
-  if (sorted.length) {
-    best = 1
-    cur = 1
-    for (let i = 1; i < sorted.length; i++) {
-      const prev = new Date(sorted[i - 1]).getTime()
-      const c = new Date(sorted[i]).getTime()
-      const diff = Math.round((c - prev) / 86400000)
-      if (diff === 1) {
-        cur++
-        best = Math.max(best, cur)
-      } else cur = 1
-    }
-  }
-  const today = dayKey(Date.now())
-  const yest = dayKey(Date.now() - 86400000)
-  const lastDay = sorted[sorted.length - 1]
-  const current = lastDay === today || lastDay === yest ? cur : 0
-  return { best: sorted.length ? best : 0, current, totalDays: days.size }
+export function remainingMsFor(c: LockConfig, now: Date = new Date()): number {
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const sec = now.getSeconds();
+  const rem = (c.endMin - nowMin) * 60000 - sec * 1000;
+  return Math.max(0, rem);
 }
 
-export const QUOTES = [
-  'Discomfort is the price of freedom.',
-  'You are not your notifications.',
-  'The urge will pass. Let it.',
-  'Presence is a practice, not a mood.',
-  'Boredom is the doorway to creativity.',
-  'You chose this. Remember why.',
-  'Attention is the rarest and purest form of generosity.',
-  'Almost everything works again if you unplug for a few minutes — including you.',
-  'The phone is a tool, not a home.',
-  'Small focused hours beat distracted days.',
-]
-
-export function randomQuote(): string {
-  return QUOTES[Math.floor(Math.random() * QUOTES.length)]
-}
-
+// Accurate to seconds/minutes — never shows milliseconds.
 export function formatDuration(ms: number): string {
-  const total = Math.max(0, Math.round(ms / 1000))
-  const h = Math.floor(total / 3600)
-  const m = Math.floor((total % 3600) / 60)
-  const s = total % 60
-  if (h > 0)
-    return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
-  return `${m}:${String(s).padStart(2, '0')}`
+  const totalSec = Math.floor(Math.max(0, ms) / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (h > 0) return `${h}:${pad(m)}:${pad(s)}`;
+  return `${pad(m)}:${pad(s)}`;
+}
+
+export function formatClockMin(min: number): string {
+  const t = to12h(min);
+  return `${t.hour}:${pad(t.minute)} ${t.period}`;
+}
+
+export function timeRangeLabel(c: LockConfig): string {
+  return `${formatClockMin(c.startMin)} – ${formatClockMin(c.endMin)}`;
+}
+
+export function daysLabel(c: LockConfig): string {
+  if (c.mode === 'manual') return 'One-time';
+  const names = c.days
+    .map((d) => DAYS.find((x) => x.index === d)?.short)
+    .filter(Boolean);
+  return names.length ? names.join(' ') : 'No days';
+}
+
+export function appName(pkg: string, apps: InstalledApp[]): string {
+  return apps.find((a) => a.packageName === pkg)?.appName ?? pkg;
+}
+
+export function scheduleLabel(c: LockConfig): string {
+  return c.mode === 'manual' ? 'One-time' : `Repeats ${daysLabel(c)}`;
 }

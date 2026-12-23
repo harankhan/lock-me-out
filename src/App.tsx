@@ -1,139 +1,104 @@
-import { useEffect, useState } from 'react'
-import { ActiveLock, Settings, SessionRecord } from './types'
-import { loadState, saveState, PersistedState, streakInfo } from './lib'
-import Home from './screens/Home'
-import LockPage from './screens/Lock'
-import Timer from './screens/Timer'
-import Stats from './screens/Stats'
-import SettingsScreen from './screens/Settings'
-import LockScreen from './screens/LockScreen'
-import { TopBar, Drawer } from './components/Menu'
-import { GearIcon, CloseIcon } from './components/Icons'
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { LockConfig, InstalledApp } from './types';
+import { loadConfigs, saveConfigs, getActiveConfigs } from './lib';
+import { native } from './native';
+import Home from './screens/Home';
+import Lock from './screens/Lock';
+import LockScreen from './screens/LockScreen';
 
-type Page = 'home' | 'lock' | 'timer' | 'stats'
+export type Page =
+  | { name: 'home' }
+  | { name: 'lock' }
+  | { name: 'running'; id: string };
+
+interface Ctx {
+  configs: LockConfig[];
+  setConfigs: (c: LockConfig[]) => void;
+  apps: InstalledApp[];
+  page: Page;
+  navigate: (p: Page) => void;
+  monitorOn: boolean;
+  requestPermissions: () => Promise<boolean>;
+}
+
+const AppCtx = createContext<Ctx | null>(null);
+export const useApp = () => {
+  const c = useContext(AppCtx);
+  if (!c) throw new Error('useApp used outside provider');
+  return c;
+};
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function App() {
-  const [state, setState] = useState<PersistedState>(() => loadState())
-  const [page, setPage] = useState<Page>('home')
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [settingsOpen, setSettingsOpen] = useState(false)
-  const [activeLock, setActiveLock] = useState<ActiveLock | null>(null)
-  const [toast, setToast] = useState<string | null>(null)
+  const [configs, setConfigsState] = useState<LockConfig[]>(() => loadConfigs());
+  const [apps, setApps] = useState<InstalledApp[]>([]);
+  const [page, setPage] = useState<Page>({ name: 'home' });
+  const [monitorOn, setMonitorOn] = useState(false);
+
+  const setConfigs = (c: LockConfig[]) => {
+    setConfigsState(c);
+    saveConfigs(c);
+  };
 
   useEffect(() => {
-    saveState(state)
-  }, [state])
+    native.getInstalledApps().then(setApps);
+  }, []);
 
-  function showToast(msg: string) {
-    setToast(msg)
-    setTimeout(() => setToast(null), 2600)
-  }
-
-  function updateSettings(patch: Partial<Settings>) {
-    setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }))
-  }
-
-  function startLock(lock: ActiveLock) {
-    setActiveLock(lock)
-    setMenuOpen(false)
-    setSettingsOpen(false)
-  }
-
-  function finalizeLock(completed: boolean) {
-    if (!activeLock) return
-    const record: SessionRecord = {
-      id: Math.random().toString(36).slice(2),
-      startedAt: activeLock.startedAt,
-      endedAt: Date.now(),
-      plannedMs: activeLock.plannedMs,
-      completed,
-      mode: activeLock.mode,
+  const syncMonitor = async () => {
+    await native.setConfigs(configs);
+    const active = getActiveConfigs();
+    const [u, o] = await Promise.all([native.hasUsagePermission(), native.hasOverlayPermission()]);
+    if (active.length > 0 && u && o) {
+      await native.startMonitor();
+      setMonitorOn(true);
+    } else {
+      await native.stopMonitor();
+      setMonitorOn(false);
     }
-    setState((s) => ({ ...s, history: [record, ...s.history].slice(0, 500) }))
-    setActiveLock(null)
-    setPage(completed ? 'stats' : 'home')
-    showToast(completed ? 'Session complete. Well done.' : 'Lock ended early.')
-  }
+  };
 
-  const streak = streakInfo(state.history).current
-  const title = settingsOpen
-    ? 'Settings'
-    : page === 'home'
-      ? 'Lock Me Out'
-      : page === 'lock'
-        ? 'Lock'
-        : page === 'timer'
-          ? 'Timer'
-          : 'Stats'
+  useEffect(() => {
+    syncMonitor();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [configs]);
 
-  if (activeLock) {
-    return (
-      <div className="app">
-        <LockScreen
-          lock={activeLock}
-          settings={state.settings}
-          onComplete={() => finalizeLock(true)}
-          onExit={() => finalizeLock(false)}
-        />
-        {toast && <div className="toast">{toast}</div>}
-      </div>
-    )
-  }
+  const requestPermissions = async (): Promise<boolean> => {
+    if (!(await native.hasUsagePermission())) {
+      native.openUsageSettings();
+      window.alert('Allow "Usage Access" for Lock Me Out, then press OK.');
+      await wait(700);
+    }
+    if (!(await native.hasUsagePermission())) return false;
+
+    if (!(await native.hasOverlayPermission())) {
+      native.openOverlaySettings();
+      window.alert('Allow "Display over other apps" for Lock Me Out, then press OK.');
+      await wait(700);
+    }
+    if (!(await native.hasOverlayPermission())) return false;
+
+    await syncMonitor();
+    return true;
+  };
+
+  const ctx: Ctx = {
+    configs,
+    setConfigs,
+    apps,
+    page,
+    navigate: setPage,
+    monitorOn,
+    requestPermissions,
+  };
 
   return (
-    <div className="app">
-      <TopBar
-        title={title}
-        onMenu={() => setMenuOpen(true)}
-        right={
-          settingsOpen ? (
-            <button className="iconbtn" onClick={() => setSettingsOpen(false)}>
-              <CloseIcon />
-            </button>
-          ) : (
-            <button className="iconbtn" onClick={() => setSettingsOpen(true)}>
-              <GearIcon />
-            </button>
-          )
-        }
-      />
-      <main className="page">
-        {settingsOpen ? (
-          <SettingsScreen settings={state.settings} onChange={updateSettings} />
-        ) : page === 'home' ? (
-          <Home
-            settings={state.settings}
-            streak={streak}
-            onStart={startLock}
-            onGo={(p) => {
-              setPage(p)
-              setSettingsOpen(false)
-            }}
-          />
-        ) : page === 'lock' ? (
-          <LockPage
-            settings={state.settings}
-            streak={streak}
-            onStart={startLock}
-            onToast={showToast}
-          />
-        ) : page === 'timer' ? (
-          <Timer />
-        ) : (
-          <Stats history={state.history} />
-        )}
-      </main>
-      <Drawer
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        active={page}
-        onSelect={(p) => {
-          setPage(p as Page)
-          setMenuOpen(false)
-          setSettingsOpen(false)
-        }}
-      />
-      {toast && <div className="toast">{toast}</div>}
-    </div>
-  )
+    <AppCtx.Provider value={ctx}>
+      <div className="app-root">
+        {page.name === 'home' && <Home />}
+        {page.name === 'lock' && <Lock />}
+        {page.name === 'running' && <LockScreen id={page.id} />}
+      </div>
+    </AppCtx.Provider>
+  );
 }
