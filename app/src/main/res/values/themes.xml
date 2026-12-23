@@ -7,7 +7,6 @@
         <item name="colorAccent">@color/colorAccent</item>
         <item name="colorSecondary">@color/colorSecondary</item>
         <item name="colorSecondaryVariant">@color/colorSecondaryVariant</item>
-        <item name="colorBackground">@color/matte_bg</item>
         <item name="colorSurface">@color/matte_surface</item>
         <item name="colorOnSurface">@color/matte_text</item>
         <item name="colorOnPrimary">@color/matte_text_strong</item>
