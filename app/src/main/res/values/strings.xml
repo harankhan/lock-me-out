@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Lock Me Out</string>
+    <string name="app_name">Lock in</string>
 
     <!-- Drawer -->
     <string name="drawer_settings">Settings</string>
@@ -107,7 +107,7 @@
     <string name="paid_exit_cancelled">Paid exit cancelled.</string>
 
     <!-- About / upgrade -->
-    <string name="about_text">Lock Me Out — a focus &amp; app blocker. Clone of the TEQTIC Lock Me Out scheduling model, matte themed.</string>
+    <string name="about_text">Lock in — a focus &amp; app blocker. Matte-themed scheduling &amp; usage lockouts with app blocking.</string>
     <string name="upgrade_text">This is the full build. Paid features are simulated locally.</string>
 
     <!-- Misc -->
@@ -121,8 +121,8 @@
     <string name="change_password">Change password</string>
     <string name="password_hint">Password</string>
     <string name="password_wrong">Incorrect password</string>
-    <string name="accessibility_description">Lock Me Out uses accessibility to detect when a blocked app is opened and show the lock screen.</string>
-    <string name="service_type_special_use_explanation">Monitoring lockout schedules and enforcing blocks</string>
+    <string name="accessibility_description">Lock in uses accessibility to detect when a blocked app is opened and show the lock screen.</string>
+    <string name="service_type_special_use_explanation">Lock in: monitoring lockout schedules and enforcing blocks</string>
     <string name="toast_saved">Saved</string>
     <string name="toast_deleted">Deleted</string>
     <string name="toast_select_apps_first">Select at least one app</string>

@@ -7,6 +7,5 @@ dist
 app/build/
 .gradle/
 build/
-app/release.keystore
 app/release/
 local.properties

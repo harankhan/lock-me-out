@@ -68,5 +68,5 @@ jobs:
           gh release delete apk -y 2>/dev/null || true
           git push origin :refs/tags/apk 2>/dev/null || true
           gh release create apk app/build/outputs/apk/release/app-release.apk \
-            --title "Lock Me Out — APK" \
-            --notes "Release build of Lock Me Out (TEQTIC-style clone). Download app-release.apk and install on Android (enable 'Install unknown apps')."
+            --title "Lock in — APK" \
+            --notes "Release build of Lock in (focus & app blocker). Download app-release.apk and install on Android (enable 'Install unknown apps')."

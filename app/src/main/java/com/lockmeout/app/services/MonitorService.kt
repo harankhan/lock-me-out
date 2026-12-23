@@ -53,7 +53,7 @@ class MonitorService : Service() {
     private fun createChannel() {
         val mgr = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val ch = NotificationChannel(CHANNEL_ID, "Lock Me Out", NotificationManager.IMPORTANCE_LOW)
+            val ch = NotificationChannel(CHANNEL_ID, "Lock in", NotificationManager.IMPORTANCE_LOW)
             mgr.createNotificationChannel(ch)
         }
     }
